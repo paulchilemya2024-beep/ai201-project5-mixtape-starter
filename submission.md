@@ -158,3 +158,24 @@ The main pattern is clear separation between request handling (`routes`) and bus
 
 - Side-effect check:
   - I reviewed the updated service logic and confirmed it now restricts the feed to recent activity only.
+
+### Issue 4: I got notified when a friend added my song to a playlist but not when they rated it
+
+- How I reproduced it:
+  - I followed the rating flow from `routes/songs.py` into `services/notification_service.py`.
+  - When a user rated a song that another user had shared, no notification was created for the sharer.
+
+- How I found the root cause:
+  - I inspected the `rate_song()` service function and compared it with the playlist-notification path in `add_to_playlist()`.
+  - The rating path saved the rating but never called the notification creation logic.
+
+- Precise root cause:
+  - The `rate_song()` function updated or created the `Rating` record and committed it, but it did not notify the song’s original sharer after the rating was saved.
+
+- Fix:
+  - I updated `rate_song()` to create a `song_rated` notification whenever a user rates a song they did not share.
+  - I also added a regression test in `tests/test_notifications.py` to ensure the sharer receives the notification.
+
+- Side-effect check:
+  - I reran `pytest -q tests/test_notifications.py` after the change.
+  - Result: 1 passed in 0.50s.

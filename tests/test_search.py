@@ -86,6 +86,13 @@ def test_search_returns_matching_songs(app, seed_songs):
         assert "Crown Heights Anthem" in titles
 
 
+def test_search_matches_song_id(app, seed_songs):
+    """Searching by a song UUID returns the matching song."""
+    with app.app_context():
+        results = search_songs(seed_songs["song_one_tag"].id)
+        assert any(r["id"] == seed_songs["song_one_tag"].id for r in results)
+
+
 def test_search_no_duplicates_single_tag_song(app, seed_songs):
     """A song with one tag should appear exactly once in search results."""
     with app.app_context():

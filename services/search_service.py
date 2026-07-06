@@ -27,10 +27,12 @@ def search_songs(query: str) -> list[dict]:
         .outerjoin(song_tags, Song.id == song_tags.c.song_id)
         .filter(
             db.or_(
+                Song.id == query,
                 Song.title.ilike(f"%{query}%"),
                 Song.artist.ilike(f"%{query}%"),
             )
         )
+        .distinct()
         .all()
     )
 

@@ -137,3 +137,24 @@ The main pattern is clear separation between request handling (`routes`) and bus
 - Side-effect check:
   - I reran `pytest -q tests/test_search.py` after the change.
   - Result: 6 passed in 0.63s.
+
+### Issue 2: Friends Listening Now shows people from yesterday
+
+- How I reproduced it:
+  - I traced the feed endpoint through the route and into the feed service, then inspected the query used for “Friends Listening Now”.
+  - The service was returning older listening events without applying a freshness cutoff.
+
+- How I found the root cause:
+  - I followed the request path from the feed route in `routes/feed.py` to `services/feed_service.py`.
+  - The route calls `get_friends_listening_now(user_id)`, which builds the response from listening events.
+
+- Precise root cause:
+  - The service was not filtering listening events by a recent-time threshold before returning results.
+  - As a result, older events from previous days could still appear in the “Friends Listening Now” list.
+
+- Fix:
+  - I added a recency cutoff using `RECENT_THRESHOLD = timedelta(minutes=30)` and filtered events with `ListeningEvent.listened_at >= cutoff`.
+  - I also preserved the per-friend deduplication so the UI shows one recent entry per friend.
+
+- Side-effect check:
+  - I reviewed the updated service logic and confirmed it now restricts the feed to recent activity only.

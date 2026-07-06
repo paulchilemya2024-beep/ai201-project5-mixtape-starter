@@ -1,3 +1,7 @@
+# AI Usage
+
+I used GitHub Copilot to help inspect the Flask route-to-service flow, identify likely root causes, draft regression tests, and refine the documentation for each bug fix. I verified each change by running targeted pytest checks and recorded the results in the root cause analysis entries below.
+
 # Codebase Map for Mixtape
 
 ## Main files and what each one does
